@@ -571,6 +571,25 @@ footer strong { color: rgba(255,255,255,.6); }
   font-size: 12.5px; color: #15803d; line-height: 1.6; margin-bottom: 14px;
 }
 </style>
+
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1498846638033127');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1498846638033127&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+
 </head>
 <body>
 
@@ -962,7 +981,7 @@ let SEL = { id: 'delgacil', name: 'Delgacil® 1mg — 4 Jeringas', precio: '$139
 
 function abrirModal(id) {
   const p = id ? PRODS.find(x => x.id === id) : PRODS[0];
-  if (p) SEL = { id: p.id, name: p.name + ' — ' + p.sub, precio: fmt(p.precio_ars) + ' ARS', img: p.img };
+  if (p) SEL = { id: p.id, name: p.name + ' — ' + p.sub, precio: fmt(p.precio_ars) + ' ARS', img: p.img, precioNum: p.precio_ars };
   document.getElementById('os-name').textContent  = SEL.name;
   document.getElementById('os-price').textContent = SEL.precio;
   document.getElementById('tb-monto').textContent  = SEL.precio;
@@ -970,6 +989,16 @@ function abrirModal(id) {
   irPaso(1);
   document.getElementById('overlay').classList.add('open');
   document.body.style.overflow = 'hidden';
+  // Meta Pixel — interés en producto
+  if (typeof fbq === 'function') {
+    fbq('track', 'ViewContent', {
+      content_name: SEL.name,
+      content_ids: [SEL.id],
+      content_type: 'product',
+      value: SEL.precioNum || 0,
+      currency: 'ARS'
+    });
+  }
 }
 function cerrar() {
   document.getElementById('overlay').classList.remove('open');
@@ -1002,6 +1031,16 @@ function irPaso2() {
   document.getElementById('fe').classList.toggle('err', !!fe && !emailOk);
   if (!fn || !fa || !fe || !ft || !fd || !emailOk) return;
   irPaso(2);
+  // Meta Pixel — inicio de checkout (clave para optimizar campañas de Conversiones)
+  if (typeof fbq === 'function') {
+    fbq('track', 'InitiateCheckout', {
+      content_name: SEL.name,
+      content_ids: [SEL.id],
+      content_type: 'product',
+      value: SEL.precioNum || 0,
+      currency: 'ARS'
+    });
+  }
 }
 
 async function irPaso3() {
@@ -1023,6 +1062,17 @@ async function irPaso3() {
     producto_nombre: SEL.name, producto_precio: SEL.precio,
     estado: 'pendiente_pago'
   });
+  // Meta Pixel — Purchase (evento clave: esto es lo que Meta usa para optimizar conversiones)
+  if (typeof fbq === 'function') {
+    fbq('track', 'Purchase', {
+      content_name: SEL.name,
+      content_ids: [SEL.id],
+      content_type: 'product',
+      value: SEL.precioNum || 0,
+      currency: 'ARS',
+      order_id: num
+    });
+  }
 }
 
 buildTabs();
